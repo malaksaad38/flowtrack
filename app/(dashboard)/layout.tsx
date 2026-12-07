@@ -1,10 +1,7 @@
-import { getSession } from "@/lib/session";
 import { Sidebar } from "@/components/layout/sidebar";
 import { BottomNav } from "@/components/layout/bottom-nav";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
-
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}

@@ -5,7 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'FlowTrack',
     short_name: 'FlowTrack',
     description: 'A modern, dynamic expense and income tracking application.',
-    start_url: '/',
+    // Launch directly into the app instead of paying for a root-page redirect.
+    start_url: '/dashboard',
     display: 'standalone',
     background_color: '#09090b',
     theme_color: '#09090b',
