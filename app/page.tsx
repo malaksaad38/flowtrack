@@ -1,13 +1,21 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { ArrowRight, LayoutGrid, Sparkles, Tag, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  LayoutGrid,
+  Sparkles,
+  Tag,
+  Zap,
+} from "lucide-react";
+
 import { getSession } from "@/lib/session";
-import { RedirectIfAuthenticated } from "@/components/auth/redirect-if-authenticated";
 
 export const metadata = {
   title: "FlowTrack - Cashbook for daily money tracking",
-  description: "FlowTrack is a simple cashbook app for tracking money in and money out in seconds.",
+  description:
+    "FlowTrack is a simple cashbook app for tracking money in and money out in seconds.",
 };
 
 const FEATURES = [
@@ -30,16 +38,26 @@ const FEATURES = [
 
 export default async function HomePage() {
   const session = await getSession();
-  if (session) redirect("/dashboard");
+
+  if (session) {
+    redirect("/dashboard");
+  }
 
   return (
     <main className="flex min-h-screen flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-background to-background">
-      <RedirectIfAuthenticated />
+      {/* Navigation */}
       <nav className="sticky top-0 z-50 flex items-center justify-between border-b border-border/40 bg-background/60 px-4 py-3 backdrop-blur-xl sm:px-6 md:px-10">
         <div className="flex items-center gap-2">
-          <Image src="/logo.png" alt="FlowTrack Logo" width={32} height={32} className="h-8 w-8 rounded-lg shadow-sm object-cover" />
+          <Image
+            src="/logo.png"
+            alt="FlowTrack Logo"
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-lg object-cover shadow-sm"
+          />
           <span className="font-bold text-foreground">FlowTrack</span>
         </div>
+
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/login"
@@ -48,6 +66,7 @@ export default async function HomePage() {
           >
             Log in
           </Link>
+
           <Link
             href="/signup"
             id="nav-signup"
@@ -58,6 +77,7 @@ export default async function HomePage() {
         </div>
       </nav>
 
+      {/* Hero */}
       <section className="relative flex flex-1 flex-col items-center justify-center gap-6 overflow-hidden px-4 py-16 text-center sm:px-6 sm:py-20 md:py-32">
         <div className="absolute inset-0 -z-10 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
 
@@ -68,11 +88,16 @@ export default async function HomePage() {
 
         <div className="max-w-3xl space-y-4 sm:space-y-6">
           <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl md:text-7xl">
-            Track every rupee <span className="bg-gradient-to-br from-primary to-primary/60 bg-clip-text text-transparent">in and out</span> without the clutter.
+            Track every rupee{" "}
+            <span className="bg-gradient-to-br from-primary to-primary/60 bg-clip-text text-transparent">
+              in and out
+            </span>{" "}
+            without the clutter.
           </h1>
+
           <p className="mx-auto max-w-xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg md:text-xl">
-            FlowTrack is a minimal cashbook for daily money tracking. Add a line, see your balance,
-            and keep moving.
+            FlowTrack is a minimal cashbook for daily money tracking. Add a
+            line, see your balance, and keep moving.
           </p>
         </div>
 
@@ -85,6 +110,7 @@ export default async function HomePage() {
             Start tracking for free
             <ArrowRight className="h-4 w-4" />
           </Link>
+
           <Link
             href="/login"
             id="hero-cta-secondary"
@@ -99,12 +125,15 @@ export default async function HomePage() {
         </p>
       </section>
 
+      {/* Features */}
       <section className="relative overflow-hidden border-t border-border/40 bg-muted/20 px-4 py-14 backdrop-blur-sm sm:px-6 sm:py-20 md:px-10">
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/5 to-transparent" />
+
         <div className="relative z-10 mx-auto max-w-5xl">
           <p className="mb-8 text-center text-xs font-bold uppercase tracking-widest text-muted-foreground/80 sm:mb-12 sm:text-sm">
             Everything you need, nothing you do not
           </p>
+
           <div className="grid gap-6 md:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, desc }) => (
               <div
@@ -114,18 +143,26 @@ export default async function HomePage() {
                 <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary ring-1 ring-primary/20 transition-transform duration-300 group-hover:scale-110">
                   <Icon className="h-6 w-6" />
                 </div>
-                <h2 className="mb-2.5 text-lg font-bold tracking-tight">{title}</h2>
-                <p className="text-base leading-relaxed text-muted-foreground">{desc}</p>
+
+                <h2 className="mb-2.5 text-lg font-bold tracking-tight">
+                  {title}
+                </h2>
+
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  {desc}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* Bottom CTA */}
       <section className="flex flex-col items-center gap-4 px-4 py-14 text-center sm:gap-5 sm:px-6 sm:py-20">
         <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
           Ready to take control?
         </h2>
+
         <Link
           href="/signup"
           id="bottom-cta"
@@ -136,6 +173,7 @@ export default async function HomePage() {
         </Link>
       </section>
 
+      {/* Footer */}
       <footer className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground sm:px-6">
         &copy; {new Date().getFullYear()} FlowTrack. Built for speed.
       </footer>
