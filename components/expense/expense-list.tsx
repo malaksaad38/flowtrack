@@ -277,11 +277,12 @@ export function ExpenseList({
 
                 {/* Summary */}
                 <div className="grid grid-cols-3 gap-x-3 gap-y-1 text-xs text-muted-foreground sm:block sm:text-right sm:text-sm">
-                    <div className="flex min-w-0 items-center  gap-1">
-                        <CircleDollarSign className="h-4 w-4" />
-                        <span className="truncate font-medium text-foreground">
-          Net {formatCurrency(summary.balance)}
-        </span>
+                    <div className="flex flex-col min-w-0 items-start ">
+                        <div className={"flex gap-1 items-center justify-center "}>
+                            <CircleDollarSign className="h-3 w-3" />
+                            <span className=" text-[11px] sm:text-xs">Net</span>
+                        </div>
+                        <div className={"text-foreground"}>{formatCurrency(summary.balance)}</div>
                     </div>
                     <div className="flex flex-col gap-x-3 text-[10px] sm:mt-1 sm:flex-row sm:justify-end sm:text-[11px]">
                       <span>Income {formatCurrency(summary.totalIn)}</span><span>Spent {formatCurrency(summary.totalOut)}</span>
