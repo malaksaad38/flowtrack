@@ -1,5 +1,6 @@
 import { ModeToggle } from "@/components/mode-toggle";
 import { EntryModePreference } from "@/components/settings/entry-mode-preference";
+import { CategoryManager } from "@/components/settings/category-manager";
 import { getSession } from "@/lib/session";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LogoutButton } from "@/components/logout-button";
@@ -39,6 +40,8 @@ export default async function SettingsPage() {
         </Card>
 
         <EntryModePreference />
+
+        <CategoryManager />
 
         <Card>
           <CardHeader>
