@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
     ArrowDownRight,
@@ -11,8 +11,14 @@ import {
     TrendingDown,
     Loader2,
     CloudOff,
+    WalletCards,
+    Eye,
+    EyeOff,
+    ChevronDown,
+    ChevronUp,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useAppStore } from "@/store/app-store";
@@ -32,6 +38,12 @@ import {
 import { useNetworkStatus } from "@/lib/use-network-status";
 
 const TRANSACTIONS_QUERY_KEY = ["transactions"];
+const CATEGORIES_QUERY_KEY = ["categories"];
+
+interface CategorySetting {
+    name: string;
+    isAccount: boolean;
+}
 
 async function fetchTransactions() {
     const response = await fetch("/api/transactions", { cache: "no-store" });
@@ -209,6 +221,20 @@ export function CashbookWorkspace({
     const hasLoadedTransactions = useAppStore((s) => s.hasLoadedTransactions);
     const transactions = useAppStore((s) => s.transactions);
     const setTransactions = useAppStore((s) => s.setTransactions);
+    const [accountsOpen, setAccountsOpen] = useState(false);
+    const [balancesVisible, setBalancesVisible] = useState(false);
+
+    useEffect(() => {
+        setBalancesVisible(localStorage.getItem("flowtrack-account-balances-visible") === "true");
+    }, []);
+
+    function toggleBalances() {
+        setBalancesVisible((visible) => {
+            const next = !visible;
+            localStorage.setItem("flowtrack-account-balances-visible", String(next));
+            return next;
+        });
+    }
 
     const activeTransactions = hasLoadedTransactions ? transactions : initialTransactions;
     const summary = calculateTransactionSummary(activeTransactions);
@@ -220,6 +246,24 @@ export function CashbookWorkspace({
         // Don't refetch when offline
         enabled: isOnline,
     });
+    const categoriesQuery = useQuery({
+        queryKey: CATEGORIES_QUERY_KEY,
+        queryFn: async (): Promise<CategorySetting[]> => {
+            const response = await fetch("/api/categories");
+            if (!response.ok) throw new Error("Could not load categories.");
+            return response.json();
+        },
+        enabled: isOnline,
+    });
+    const accountBalances = (categoriesQuery.data ?? [])
+        .filter((category) => category.isAccount)
+        .map(({ name }) => ({
+            name,
+            balance: activeTransactions.reduce((balance, transaction) => {
+                if (transaction.category !== name) return balance;
+                return balance + (transaction.type === "OUT" ? transaction.amount : -transaction.amount);
+            }, 0),
+        }));
 
     useLayoutEffect(() => {
         const snapshot = readTransactionsSnapshot();
@@ -287,7 +331,7 @@ export function CashbookWorkspace({
 
     /* ── Dashboard mode ── */
     return (
-        <div className="space-y-2.5 sm:space-y-5">
+        <div className="space-y-2 sm:space-y-3">
             {/* Syncing indicator */}
             {query.isFetching && (
                 <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 animate-pulse">
@@ -328,6 +372,49 @@ export function CashbookWorkspace({
                     trend="Lifetime expenses"
                 />
             </section>
+
+            {accountBalances.length > 0 && (
+                <section aria-label="Account balances" className="rounded-xl border border-border/60 bg-background/60 px-3 py-2">
+                    <div className="flex items-center gap-1">
+                        <WalletCards className="mr-1 h-4 w-4 text-primary" />
+                        <h2 className="flex-1 text-sm font-semibold">Accounts</h2>
+                        {accountsOpen && (
+                            <Button
+                                type="button"
+                                size="icon-sm"
+                                variant="ghost"
+                                aria-label={balancesVisible ? "Hide account balances" : "Show account balances"}
+                                title={balancesVisible ? "Hide balances" : "Show balances"}
+                                onClick={toggleBalances}
+                            >
+                                {balancesVisible ? <EyeOff /> : <Eye />}
+                            </Button>
+                        )}
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            aria-expanded={accountsOpen}
+                            onClick={() => setAccountsOpen((open) => !open)}
+                        >
+                            {accountsOpen ? "Hide" : "Show"}
+                            {accountsOpen ? <ChevronUp /> : <ChevronDown />}
+                        </Button>
+                    </div>
+                    {accountsOpen && (
+                        <div className="mt-1 divide-y divide-border/50 border-t border-border/50">
+                            {accountBalances.map(({ name, balance }) => (
+                                <div key={name} className="flex min-h-9 items-center gap-3 py-1.5 text-sm">
+                                    <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+                                    <span className="shrink-0 font-semibold tabular-nums">
+                                        {balancesVisible ? formatCurrency(balance) : "••••••"}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
 
             {/* Daily Summary */}
             <DailySummary todayIn={summary.todayIn} todayOut={summary.todayOut} />
