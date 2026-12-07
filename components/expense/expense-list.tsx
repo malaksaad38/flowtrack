@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { endOfDay, format, isSameDay, isSameMonth, parseISO, startOfDay, subDays } from "date-fns";
+import { endOfDay, endOfMonth, format, isSameDay, isSameMonth, parseISO, startOfDay, startOfMonth, subDays, subMonths } from "date-fns";
 import { ExpenseRow, ExpenseTableRow } from "./expense-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -31,13 +31,14 @@ import {
     CircleDollarSign,
     FolderKanban,
     Loader2,
+    Search,
     ReceiptText,
     ChevronDown, SlidersHorizontal,
 } from "lucide-react";
 import { useAppStore } from "@/store/app-store";
 import { formatCurrency, type Transaction } from "@/lib/transactions";
 
-type DatePreset = "ALL" | "TODAY" | "YESTERDAY" | "THIS_MONTH" | "LAST_7_DAYS" | "CUSTOM";
+type DatePreset = "ALL" | "TODAY" | "YESTERDAY" | "THIS_MONTH" | "LAST_MONTH" | "MONTH" | "LAST_7_DAYS" | "CUSTOM";
 type PageSize = "10" | "20" | "30" | "ALL";
 type SortOption = "NEWEST" | "OLDEST" | "AMOUNT_HIGH" | "AMOUNT_LOW";
 
@@ -49,7 +50,7 @@ interface ExpenseListProps {
 }
 
 
-function getPresetLabel(preset: DatePreset, rangeStart: string, rangeEnd: string) {
+function getPresetLabel(preset: DatePreset, rangeStart: string, rangeEnd: string, selectedMonth: string) {
   if (preset === "TODAY") {
     return "Today";
   }
@@ -59,6 +60,8 @@ function getPresetLabel(preset: DatePreset, rangeStart: string, rangeEnd: string
   if (preset === "THIS_MONTH") {
     return "This month";
   }
+  if (preset === "LAST_MONTH") return "Previous month";
+  if (preset === "MONTH") return selectedMonth ? format(parseISO(`${selectedMonth}-01`), "MMMM yyyy") : "Choose a month";
   if (preset === "LAST_7_DAYS") {
     return "Last 7 days";
   }
@@ -75,7 +78,7 @@ function getPresetLabel(preset: DatePreset, rangeStart: string, rangeEnd: string
   return "All dates";
 }
 
-function matchesDatePreset(transactionDate: Date, preset: DatePreset, rangeStart: string, rangeEnd: string) {
+function matchesDatePreset(transactionDate: Date, preset: DatePreset, rangeStart: string, rangeEnd: string, selectedMonth: string) {
   const now = new Date();
 
   if (preset === "ALL") {
@@ -93,6 +96,11 @@ function matchesDatePreset(transactionDate: Date, preset: DatePreset, rangeStart
   if (preset === "THIS_MONTH") {
     return isSameMonth(transactionDate, now);
   }
+  if (preset === "LAST_MONTH") {
+    const previousMonth = subMonths(now, 1);
+    return transactionDate >= startOfMonth(previousMonth) && transactionDate <= endOfMonth(previousMonth);
+  }
+  if (preset === "MONTH") return Boolean(selectedMonth) && format(transactionDate, "yyyy-MM") === selectedMonth;
 
   if (preset === "LAST_7_DAYS") {
     const start = startOfDay(subDays(now, 6));
@@ -177,6 +185,8 @@ export function ExpenseList({
   const [page, setPage] = useState(1);
   const [rangeStart, setRangeStart] = useState("");
   const [rangeEnd, setRangeEnd] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState(format(new Date(), "yyyy-MM"));
   const [showMore, setShowMore] = useState(false);
 
   const baseTransactions = hasLoadedTransactions
@@ -196,13 +206,15 @@ export function ExpenseList({
 
     const filteredTransactions = baseTransactions.filter((transaction) => {
       const date = new Date(transaction.date);
-      const dateMatched = matchesDatePreset(date, datePreset, rangeStart, rangeEnd);
+      const dateMatched = matchesDatePreset(date, datePreset, rangeStart, rangeEnd, selectedMonth);
       const categoryMatched = normalizedCategory === "ALL" || transaction.category === normalizedCategory;
-      return dateMatched && categoryMatched;
+      const query = searchQuery.trim().toLocaleLowerCase();
+      const searchable = [transaction.note, transaction.category, transaction.type, transaction.amount.toString(), transaction.date, format(date, "d MMM yyyy"), format(date, "MMMM yyyy")].filter(Boolean).join(" ").toLocaleLowerCase();
+      return dateMatched && categoryMatched && (!query || searchable.includes(query));
     });
 
     return sortTransactions(filteredTransactions, sortBy);
-  }, [baseTransactions, datePreset, rangeStart, rangeEnd, selectedCategory, sortBy]);
+  }, [baseTransactions, datePreset, rangeStart, rangeEnd, selectedMonth, selectedCategory, searchQuery, sortBy]);
 
   const canPaginate = typeof limit !== "number";
   const pageSizeNumber = pageSize === "ALL" ? transactions.length || 1 : Number(pageSize);
@@ -218,7 +230,7 @@ export function ExpenseList({
     if (canPaginate) {
       setPage(1);
     }
-  }, [filterType, datePreset, selectedCategory, sortBy, rangeStart, rangeEnd, pageSize, canPaginate]);
+  }, [filterType, datePreset, selectedCategory, sortBy, rangeStart, rangeEnd, selectedMonth, searchQuery, pageSize, canPaginate]);
 
   useEffect(() => {
     if (canPaginate && page > totalPages) {
@@ -244,7 +256,7 @@ export function ExpenseList({
   }, [transactions]);
 
 
-  const periodLabel = getPresetLabel(datePreset, rangeStart, rangeEnd);
+  const periodLabel = getPresetLabel(datePreset, rangeStart, rangeEnd, selectedMonth);
 
   return (
     <div className="flex flex-col overflow-hidden rounded-3xl border border-border/50 bg-background/40 shadow-sm backdrop-blur-sm">
@@ -259,30 +271,41 @@ export function ExpenseList({
                         Transactions
                     </CardTitle>
                     <p className="text-xs sm:text-sm text-muted-foreground/80 leading-relaxed">
-                        Filter by date/category and review reports instantly.
+                        Search notes, categories, dates, amounts, and review monthly reports.
                     </p>
                 </div>
 
                 {/* Summary */}
-                <div className="flex items-center justify-between sm:block sm:text-right text-xs sm:text-sm text-muted-foreground">
-                    <div className="flex items-center gap-1">
+                <div className="grid grid-cols-3 gap-x-3 gap-y-1 text-xs text-muted-foreground sm:block sm:text-right sm:text-sm">
+                    <div className="flex min-w-0 items-center  gap-1">
                         <CircleDollarSign className="h-4 w-4" />
-                        <span className="font-medium text-foreground">
-          {formatCurrency(summary.balance)}
+                        <span className="truncate font-medium text-foreground">
+          Net {formatCurrency(summary.balance)}
         </span>
                     </div>
+                    <div className="flex flex-col gap-x-3 text-[10px] sm:mt-1 sm:flex-row sm:justify-end sm:text-[11px]">
+                      <span>Income {formatCurrency(summary.totalIn)}</span><span>Spent {formatCurrency(summary.totalOut)}</span>
 
-                    <div className="flex items-center gap-2">
+                    </div>
+                    <div className="flex flex-col min-w-0 items-end">
+                        <div className="flex items-center justify-end gap-2 sm:justify-start">
         <span className="text-[11px] sm:text-xs">
           ({transactions.length} items)
         </span>
 
-                        {isRefreshing && (
-                            <span className="inline-flex items-center gap-1 text-[11px]">
+                            {isRefreshing && (
+                                <span className="inline-flex items-center gap-1 text-[11px]">
             <Loader2 className="h-3 w-3 animate-spin" />
           </span>
-                        )}
+                            )}
+                        </div>
+
+                        <div className="col-span-2 truncate text-[10px] text-muted-foreground/70 sm:col-span-1">Report: {periodLabel}</div>
                     </div>
+
+
+
+
                 </div>
                     </div>
 
@@ -293,6 +316,11 @@ export function ExpenseList({
                     {/* Top row: always visible */}
                     <div className="flex flex-wrap items-center gap-2">
 
+                        <div className="relative w-full min-w-0 sm:w-64">
+                          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                          <Input aria-label="Search transactions" placeholder="Search anything…" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="h-9 pl-9" />
+                        </div>
+
                         {/* Type */}
                         {(["ALL", "IN", "OUT"] as const).map((type) => (
                             <Button
@@ -301,7 +329,7 @@ export function ExpenseList({
                                 size="sm"
                                 variant="outline"
                                 onClick={() => setFilterType(type)}
-                                className={`rounded-full text-xs sm:text-sm gap-1.5 ${
+                                className={`min-w-[3.75rem] flex-1 rounded-full text-xs sm:flex-none sm:text-sm gap-1.5 ${
                                     filterType === type
                                         ? "bg-primary text-primary-foreground"
                                         : ""
@@ -313,7 +341,7 @@ export function ExpenseList({
                             </Button>
 
                         ))}
-                        <div className="ml-auto flex items-center gap-2 lg:hidden">
+                        <div className="ml-auto flex shrink-0 items-center gap-2 lg:hidden">
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <Button
@@ -371,10 +399,10 @@ export function ExpenseList({
                         </div>
 
                         {/* Category */}
-                        <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
                             <FolderKanban className="h-4 w-4 text-muted-foreground" />
                             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                                <SelectTrigger className="h-9 w-full sm:w-[180px]">
+                                <SelectTrigger className="h-9 min-w-0 flex-1 sm:w-[180px] sm:flex-none">
                                     <SelectValue placeholder="Category" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -396,7 +424,9 @@ export function ExpenseList({
                             ["ALL", "All"],
                             ["TODAY", "Today"],
                             ["YESTERDAY", "Yesterday"],
-                            ["THIS_MONTH", "Month"],
+                            ["THIS_MONTH", "This month"],
+                            ["LAST_MONTH", "Previous month"],
+                            ["MONTH", "Choose month"],
                             ["LAST_7_DAYS", "7d"],
                             ["CUSTOM", "Custom"],
                         ] as const).map(([preset, label]) => (
@@ -430,6 +460,7 @@ export function ExpenseList({
                                 />
                             </div>
                         )}
+                        {datePreset === "MONTH" && <Input aria-label="Choose month" type="month" value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)} className="h-9 w-full sm:w-auto" />}
 
                     </div>
 
@@ -442,7 +473,9 @@ export function ExpenseList({
                                     ["ALL", "All"],
                                     ["TODAY", "Today"],
                                     ["YESTERDAY", "Yesterday"],
-                                    ["THIS_MONTH", "Month"],
+                                    ["THIS_MONTH", "This month"],
+                                    ["LAST_MONTH", "Previous month"],
+                                    ["MONTH", "Choose month"],
                                     ["LAST_7_DAYS", "7d"],
                                     ["CUSTOM", "Custom"],
                                 ] as const).map(([preset, label]) => (
@@ -476,6 +509,7 @@ export function ExpenseList({
                                     />
                                 </div>
                             )}
+                            {datePreset === "MONTH" && <Input aria-label="Choose month" type="month" value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)} className="h-9 w-full sm:w-auto" />}
                         </div>
                     )}
                 </div>            )}

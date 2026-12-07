@@ -13,7 +13,7 @@ interface ExpenseRowProps {
 
 export function ExpenseRow({ expense }: ExpenseRowProps) {
   return (
-    <div className="group flex flex-col gap-3 rounded-2xl border border-border/60 bg-background/50 backdrop-blur-sm p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-border hover:bg-muted/30 relative h-full">
+    <div className="group relative flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/60 bg-background/50 p-4 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-border hover:bg-muted/30 hover:shadow-md sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <Badge
           className={
@@ -27,8 +27,8 @@ export function ExpenseRow({ expense }: ExpenseRowProps) {
         <p
           className={
             expense.type === "IN"
-              ? "text-xl font-bold text-primary tracking-tight"
-              : "text-xl font-bold text-destructive tracking-tight"
+              ? "text-lg font-bold text-primary tracking-tight sm:text-xl"
+              : "text-lg font-bold text-destructive tracking-tight sm:text-xl"
           }
         >
           {expense.type === "IN" ? "+" : "-"}
