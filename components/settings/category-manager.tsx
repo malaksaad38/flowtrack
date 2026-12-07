@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderPen, Loader2, Pencil, Check, X } from "lucide-react";
+import {FolderPen, Loader2, Pencil, Check, X, PlusCircleIcon, MinusCircleIcon} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -136,9 +136,9 @@ export function CategoryManager() {
           <p className="text-sm text-muted-foreground">Categories will appear here after you add transactions.</p>
         )}
         {categories.map(({ name: category, isAccount }) => (
-          <div key={category} className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-2">
+          <div key={category} className="flex flex-wrap  items-center gap-2 rounded-lg border border-border p-2">
             {editing === category ? (
-              <>
+              <div className={"flex w-full gap-2"}>
                 <Input
                   aria-label={`Rename ${category}`}
                   autoFocus
@@ -156,21 +156,21 @@ export function CategoryManager() {
                 <Button size="icon" variant="ghost" aria-label="Cancel rename" onClick={() => setEditing(null)}>
                   <X className="h-4 w-4" />
                 </Button>
-              </>
+              </div>
             ) : (
               <>
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{category}</span>
-                {isAccount && <Badge variant="secondary">Account</Badge>}
+                {isAccount && <Badge variant="secondary">Added</Badge>}
                 <Button
                   size="sm"
                   variant={isAccount ? "secondary" : "outline"}
                   disabled={mutation.isPending}
                   onClick={() => mutation.mutate({ action: "toggle-account", category })}
                 >
-                  {isAccount ? "Remove account" : "Use as account"}
+                  {isAccount ? <MinusCircleIcon/> : <PlusCircleIcon/> }
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => beginEdit(category)}>
-                  <Pencil className="mr-2 h-4 w-4" /> Edit
+                <Button size="sm"  onClick={() => beginEdit(category)}>
+                  <Pencil  />
                 </Button>
               </>
             )}
