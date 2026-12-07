@@ -17,7 +17,7 @@ import {
     ChevronDown,
     ChevronUp,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -54,87 +54,6 @@ async function fetchTransactions() {
 interface CashbookWorkspaceProps {
     initialTransactions: Transaction[];
     mode?: "dashboard" | "add" | "list";
-}
-
-/* ─── Stat Card ─────────────────────────────────────────────────── */
-interface StatCardProps {
-    title: string;
-    value: string;
-    icon: React.ReactNode;
-    accent: "neutral" | "income" | "expense";
-    trend?: string;
-}
-
-function StatCard({ title, value, icon, accent, trend }: StatCardProps) {
-    const accentMap = {
-        neutral: {
-            border: "border-zinc-200 dark:border-zinc-700/60",
-            glow: "from-zinc-100 to-transparent dark:from-zinc-800/40",
-            iconBg: "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300",
-            value: "text-zinc-900 dark:text-zinc-50",
-            badge: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
-        },
-        income: {
-            border: "border-emerald-200/60 dark:border-emerald-700/30",
-            glow: "from-emerald-50 to-transparent dark:from-emerald-900/20",
-            iconBg: "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400",
-            value: "text-emerald-600 dark:text-emerald-400",
-            badge: "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-        },
-        expense: {
-            border: "border-rose-200/60 dark:border-rose-700/30",
-            glow: "from-rose-50 to-transparent dark:from-rose-900/20",
-            iconBg: "bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400",
-            value: "text-rose-600 dark:text-rose-400",
-            badge: "bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
-        },
-    };
-
-    const styles = accentMap[accent];
-
-    return (
-        <Card
-            className={`relative overflow-hidden border ${styles.border} bg-white dark:bg-zinc-900 shadow-sm hover:shadow-md transition-all duration-200 group`}
-        >
-            <div className={`absolute inset-0 bg-gradient-to-br ${styles.glow} opacity-70 pointer-events-none`} />
-
-            {/* ── Mobile: horizontal single-row layout ── */}
-            <div className="relative z-10 flex items-center gap-3 px-4 py-3 sm:hidden">
-                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${styles.iconBg}`}>
-                    {icon}
-                </div>
-                <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 leading-none mb-1">
-                        {title}
-                    </p>
-                    <p className={`text-lg font-bold tracking-tight truncate ${styles.value}`}>{value}</p>
-                </div>
-                {trend && (
-                    <p className={`shrink-0 text-[10px] font-medium rounded-full px-2 py-0.5 ${styles.badge}`}>
-                        {trend}
-                    </p>
-                )}
-            </div>
-
-            {/* ── Desktop: stacked layout ── */}
-            <CardHeader className="relative z-10 hidden sm:flex flex-row items-center justify-between space-y-0 pb-3 pt-5 px-5">
-                <CardTitle className="text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-                    {title}
-                </CardTitle>
-                <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${styles.iconBg} transition-transform group-hover:scale-105`}>
-                    {icon}
-                </div>
-            </CardHeader>
-            <CardContent className="relative z-10 hidden sm:block px-5 pb-5">
-                <p className={`text-3xl font-bold tracking-tight ${styles.value}`}>{value}</p>
-                {trend && (
-                    <p className={`mt-1.5 text-[11px] font-medium rounded-full inline-flex items-center gap-1 px-2 py-0.5 ${styles.badge}`}>
-                        {trend}
-                    </p>
-                )}
-            </CardContent>
-        </Card>
-    );
 }
 
 /* ─── Daily Summary Strip ────────────────────────────────────────── */
@@ -331,7 +250,7 @@ export function CashbookWorkspace({
 
     /* ── Dashboard mode ── */
     return (
-        <div className="space-y-2 sm:space-y-3">
+        <div className="space-y-3 sm:space-y-4">
             {/* Syncing indicator */}
             {query.isFetching && (
                 <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 animate-pulse">
@@ -348,33 +267,37 @@ export function CashbookWorkspace({
                 </div>
             )}
 
-            {/* Stat Cards — stacked on mobile, 3-col on sm+ */}
-            <section className="grid gap-2 sm:gap-3 sm:grid-cols-3">
-                <StatCard
-                    title="Total Balance"
-                    value={formatCurrency(summary.balance)}
-                    icon={<Landmark className="h-4 w-4" />}
-                    accent="neutral"
-                    trend="All time"
-                />
-                <StatCard
-                    title="Total In"
-                    value={formatCurrency(summary.totalIn)}
-                    icon={<ArrowDownRight className="h-4 w-4" />}
-                    accent="income"
-                    trend="Lifetime income"
-                />
-                <StatCard
-                    title="Total Out"
-                    value={formatCurrency(summary.totalOut)}
-                    icon={<ArrowUpRight className="h-4 w-4" />}
-                    accent="expense"
-                    trend="Lifetime expenses"
-                />
+            <section aria-label="Lifetime balances" className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 p-4 text-white shadow-lg shadow-emerald-900/15 sm:rounded-3xl sm:p-6">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full border border-white/10" />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-16 h-48 w-48 rounded-full border border-white/10" />
+                <div className="relative">
+                    <div className="flex items-center gap-2.5">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10">
+                            <Landmark className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1">
+                            <p className="text-sm font-semibold tracking-wide">FlowTrack</p>
+                            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/60">Personal cash account</p>
+                        </div>
+                        <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/80">PKR</span>
+                    </div>
+                    <p className="mt-5 text-xs font-medium text-white/70">Available balance</p>
+                    <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{formatCurrency(summary.balance)}</p>
+                    <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/15 pt-3 sm:mt-6 sm:pt-4">
+                        <div className="min-w-0">
+                            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 sm:text-xs"><ArrowDownRight className="h-3.5 w-3.5" /> Lifetime in</p>
+                            <p className="mt-1 truncate text-base font-semibold tabular-nums sm:text-xl">{formatCurrency(summary.totalIn)}</p>
+                        </div>
+                        <div className="min-w-0 border-l border-white/15 pl-3 sm:pl-5">
+                            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-rose-100/80 sm:text-xs"><ArrowUpRight className="h-3.5 w-3.5" /> Lifetime out</p>
+                            <p className="mt-1 truncate text-base font-semibold tabular-nums sm:text-xl">{formatCurrency(summary.totalOut)}</p>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             {accountBalances.length > 0 && (
-                <section aria-label="Account balances" className="rounded-xl border border-border/60 bg-background/60 px-3 py-2">
+                <section aria-label="Account balances" className="rounded-2xl border border-border/60 bg-card px-3 py-2">
                     <div className="flex items-center gap-1">
                         <WalletCards className="mr-1 h-4 w-4 text-primary" />
                         <h2 className="flex-1 text-sm font-semibold">Accounts</h2>

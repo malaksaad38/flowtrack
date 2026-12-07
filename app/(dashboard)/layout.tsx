@@ -11,7 +11,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
       {/* Main content */}
       <main className="flex-1 overflow-x-hidden overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <div className="mx-auto w-full max-w-5xl px-3 py-4 sm:px-4 md:p-8">
+        <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-5 md:px-6 md:py-6">
           {children}
         </div>
       </main>

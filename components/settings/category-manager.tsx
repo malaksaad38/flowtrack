@@ -138,7 +138,7 @@ export function CategoryManager() {
         {categories.map(({ name: category, isAccount }) => (
           <div key={category} className="flex flex-wrap  items-center gap-2 rounded-lg border border-border p-2">
             {editing === category ? (
-              <div className={"flex w-full gap-2"}>
+              <div className="flex w-full gap-2">
                 <Input
                   aria-label={`Rename ${category}`}
                   autoFocus

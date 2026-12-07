@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight, LayoutGrid } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/db/prisma";
 import { CashbookWorkspace } from "@/components/expense/cashbook-workspace";
@@ -38,23 +37,7 @@ export default async function DashboardPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <LayoutGrid className="h-6 w-6 text-primary" />
-            Cashbook
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            One place to track money coming in and going out.
-          </p>
-        </div>
-        <Link href="/expenses" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-          Full history
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
-
+    <div className="space-y-3 sm:space-y-4">
       <CashbookWorkspace initialTransactions={transactions} />
     </div>
   );
