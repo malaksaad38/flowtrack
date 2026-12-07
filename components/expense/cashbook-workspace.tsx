@@ -183,6 +183,7 @@ export function CashbookWorkspace({
                 return balance + (transaction.type === "OUT" ? transaction.amount : -transaction.amount);
             }, 0),
         }));
+    const totalAccountBalance = accountBalances.reduce((total, account) => total + account.balance, 0);
 
     useLayoutEffect(() => {
         const snapshot = readTransactionsSnapshot();
@@ -298,21 +299,19 @@ export function CashbookWorkspace({
 
             {accountBalances.length > 0 && (
                 <section aria-label="Account balances" className="rounded-2xl border border-border/60 bg-card px-3 py-2">
-                    <div className="flex items-center gap-1">
+                    <div className="flex min-w-0 items-center gap-2">
                         <WalletCards className="mr-1 h-4 w-4 text-primary" />
-                        <h2 className="flex-1 text-sm font-semibold">Accounts</h2>
-                        {accountsOpen && (
-                            <Button
-                                type="button"
-                                size="icon-sm"
-                                variant="ghost"
-                                aria-label={balancesVisible ? "Hide account balances" : "Show account balances"}
-                                title={balancesVisible ? "Hide balances" : "Show balances"}
-                                onClick={toggleBalances}
-                            >
-                                {balancesVisible ? <EyeOff /> : <Eye />}
-                            </Button>
-                        )}
+                        <h2 className="min-w-0 flex-1 text-sm font-semibold">Accounts</h2>
+                        <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={balancesVisible ? "Hide account balances" : "Show account balances"}
+                            title={balancesVisible ? "Hide balances" : "Show balances"}
+                            onClick={toggleBalances}
+                        >
+                            {balancesVisible ? <EyeOff /> : <Eye />}
+                        </Button>
                         <Button
                             type="button"
                             size="sm"
@@ -325,15 +324,21 @@ export function CashbookWorkspace({
                         </Button>
                     </div>
                     {accountsOpen && (
-                        <div className="mt-1 divide-y divide-border/50 border-t border-border/50">
-                            {accountBalances.map(({ name, balance }) => (
-                                <div key={name} className="flex min-h-9 items-center gap-3 py-1.5 text-sm">
-                                    <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
-                                    <span className="shrink-0 font-semibold tabular-nums">
-                                        {balancesVisible ? formatCurrency(balance) : "••••••"}
-                                    </span>
-                                </div>
-                            ))}
+                        <div className="mt-1 border-t border-border/50">
+                            <div className="divide-y divide-border/50">
+                                {accountBalances.map(({ name, balance }) => (
+                                    <div key={name} className="flex min-h-9 items-center gap-3 py-1.5 text-sm">
+                                        <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+                                        <span className="shrink-0 font-semibold tabular-nums">
+                                            {balancesVisible ? formatCurrency(balance) : "••••••"}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex items-center justify-between border-t border-border/50 py-2 text-sm font-semibold">
+                                <span>Total</span>
+                                <span className="tabular-nums">{balancesVisible ? formatCurrency(totalAccountBalance) : "••••••"}</span>
+                            </div>
                         </div>
                     )}
                 </section>
